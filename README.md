@@ -32,7 +32,7 @@ npm run generate:sdk
 
 ## Deploying to GitHub Pages
 
-1. Push this repository to GitHub (e.g., `https://github.com/Vladrudakov/hotel-booking-api`).
+1. Push this repository to GitHub (`https://github.com/Vladrudakov/Lab_3`).
 2. Open **Settings → Pages** in your GitHub repository.
 3. Under **Build and deployment → Source**, select **GitHub Actions**.
 4. The workflow in `.github/workflows/deploy.yml` automatically detects the repository name for `basePath`, builds Zudoku, and publishes the site to `https://<username>.github.io/<repo-name>/`.

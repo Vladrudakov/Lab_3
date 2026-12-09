@@ -5,7 +5,7 @@ description: Install and configure the generated Hotel Booking System TypeScript
 
 # Installation
 
-The **Hotel Booking System API** ships with an automatically generated **TypeScript Fetch SDK** (`hotel-booking-sdk`) created with [OpenAPI Generator](https://openapi-generator.tech/) (`v7.28.0`, `typescript-fetch` generator) directly from the [OpenAPI 3.0.3 specification](https://github.com/Vladrudakov/hotel-booking-api/blob/main/apis/openapi.yaml).
+The **Hotel Booking System API** ships with an automatically generated **TypeScript Fetch SDK** (`hotel-booking-sdk`) created with [OpenAPI Generator](https://openapi-generator.tech/) (`v7.28.0`, `typescript-fetch` generator) directly from the [OpenAPI 3.0.3 specification](https://github.com/Vladrudakov/Lab_3/blob/main/apis/openapi.yaml).
 
 ## Prerequisites
 
@@ -18,7 +18,7 @@ The **Hotel Booking System API** ships with an automatically generated **TypeScr
 Both the OpenAPI specification and the generated SDK client are version-controlled in the GitHub repository:
 
 ```text
-hotel-booking-api/
+Lab_3/
 ├── apis/
 │   └── openapi.yaml              # OpenAPI 3.0.3 specification (Hotel & Room)
 ├── sdk/
@@ -40,8 +40,8 @@ hotel-booking-api/
 Clone the repository and build the TypeScript SDK package:
 
 ```bash
-git clone https://github.com/Vladrudakov/hotel-booking-api.git
-cd hotel-booking-api/sdk/typescript-fetch
+git clone https://github.com/Vladrudakov/Lab_3.git
+cd Lab_3/sdk/typescript-fetch
 npm install
 npm run build
 ```
@@ -49,7 +49,7 @@ npm run build
 Then install it as a local dependency in your application:
 
 ```bash
-npm install /path/to/hotel-booking-api/sdk/typescript-fetch
+npm install /path/to/Lab_3/sdk/typescript-fetch
 ```
 
 ### Option 2: Regenerate the SDK from `openapi.yaml`

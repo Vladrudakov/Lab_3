@@ -18,7 +18,7 @@ const config: ZudokuConfig = {
       social: [
         {
           label: "GitHub",
-          href: "https://github.com/Vladrudakov/hotel-booking-api",
+          href: "https://github.com/Vladrudakov/Lab_3",
           icon: "github",
         },
       ],

@@ -5,7 +5,7 @@
   "author": "OpenAPI-Generator",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Vladrudakov/hotel-booking-api.git"
+    "url": "https://github.com/Vladrudakov/Lab_3.git"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

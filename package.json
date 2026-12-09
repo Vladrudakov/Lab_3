@@ -9,7 +9,7 @@
     "build": "zudoku build",
     "preview": "zudoku preview",
     "validate:api": "npx --yes @openapitools/openapi-generator-cli validate -i apis/openapi.yaml",
-    "generate:sdk": "npx --yes @openapitools/openapi-generator-cli generate -i apis/openapi.yaml -g typescript-fetch -o sdk/typescript-fetch --git-user-id Vladrudakov --git-repo-id hotel-booking-api --additional-properties=\"npmName=hotel-booking-sdk,npmVersion=1.0.0,supportsES6=true,typescriptThreePlus=true\""
+    "generate:sdk": "npx --yes @openapitools/openapi-generator-cli generate -i apis/openapi.yaml -g typescript-fetch -o sdk/typescript-fetch --git-user-id Vladrudakov --git-repo-id Lab_3 --additional-properties=\"npmName=hotel-booking-sdk,npmVersion=1.0.0,supportsES6=true,typescriptThreePlus=true\""
   },
   "dependencies": {
     "react": "^19.2.7",

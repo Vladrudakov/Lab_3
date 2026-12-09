@@ -1,14 +1,7 @@
 import type { ZudokuConfig } from "zudoku";
 
-const repoName = process.env.GITHUB_REPOSITORY?.split("/")[1];
-const basePath =
-  process.env.ZUDOKU_BASE_PATH ??
-  (process.env.GITHUB_ACTIONS && repoName && !repoName.endsWith(".github.io")
-    ? `/${repoName}`
-    : undefined);
-
 const config: ZudokuConfig = {
-  basePath,
+  basePath: "/Lab_3",
   site: {
     title: "Hotel Booking API",
     showPoweredBy: false,

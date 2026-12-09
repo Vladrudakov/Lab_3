@@ -1,0 +1,148 @@
+---
+title: Authorization
+description: Authentication schemes, headers, permissions, and SDK setup for the Hotel Booking System API.
+---
+
+# Authorization
+
+The **Hotel Booking System API** secures every endpoint using two OpenAPI security schemes defined in `components.securitySchemes`:
+
+1. **`bearerAuth`** — HTTP Bearer JWT authentication (full read/write access)
+2. **`apiKeyAuth`** — Header-based API Key authentication (read-only partner access)
+
+---
+
+## 1. Bearer JWT Authentication (`bearerAuth`)
+
+All mutating operations (`POST`, `PUT`, `PATCH`, `DELETE`) require a valid JSON Web Token (JWT) sent in the `Authorization` HTTP header. Bearer tokens are also accepted for all read (`GET`) endpoints.
+
+### HTTP Header Format
+
+```http
+Authorization: Bearer <your-jwt-token>
+```
+
+### Example with `curl`
+
+```bash
+curl -X POST "https://api.hotelbooking.example.com/v1/hotels" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Grand Aurora Hotel",
+    "starRating": 5,
+    "address": {
+      "street": "12 Khreshchatyk St",
+      "city": "Kyiv",
+      "country": "UA",
+      "postalCode": "01001"
+    },
+    "email": "reservations@grandaurora.example.com"
+  }'
+```
+
+### Example with the TypeScript SDK
+
+Pass your JWT via `accessToken` when initializing `Configuration`:
+
+```ts
+import { Configuration, HotelsApi } from "hotel-booking-sdk";
+
+const config = new Configuration({
+  accessToken: async () => process.env.HOTEL_API_JWT ?? "",
+});
+
+const hotelsApi = new HotelsApi(config);
+const hotel = await hotelsApi.getHotelById({
+  hotelId: "550e8400-e29b-41d4-a716-446655440000",
+});
+```
+
+---
+
+## 2. API Key Authentication (`apiKeyAuth`)
+
+Partner services and catalog integrations that only need read access to hotel and room listings can authenticate with an API key passed in the `X-API-Key` header.
+
+### HTTP Header Format
+
+```http
+X-API-Key: <your-api-key>
+```
+
+### Example with `curl`
+
+```bash
+curl -X GET "https://api.hotelbooking.example.com/v1/hotels?city=Kyiv&minRating=4" \
+  -H "X-API-Key: hb_live_9f8e7d6c5b4a3210"
+```
+
+### Example with the TypeScript SDK
+
+Pass your key via `apiKey` in `Configuration`:
+
+```ts
+import { Configuration, RoomsApi, RoomStatus } from "hotel-booking-sdk";
+
+const config = new Configuration({
+  apiKey: process.env.HOTEL_API_KEY,
+});
+
+const roomsApi = new RoomsApi(config);
+const availableRooms = await roomsApi.listHotelRooms({
+  hotelId: "550e8400-e29b-41d4-a716-446655440000",
+  status: RoomStatus.Available,
+});
+```
+
+---
+
+## Endpoint Access Matrix
+
+| Endpoint | Method | `bearerAuth` (JWT) | `apiKeyAuth` (`X-API-Key`) |
+| :--- | :--- | :---: | :---: |
+| `/hotels` | `GET` | Allowed | Allowed |
+| `/hotels` | `POST` | **Required** | Not allowed |
+| `/hotels/{hotelId}` | `GET` | Allowed | Allowed |
+| `/hotels/{hotelId}` | `PUT` | **Required** | Not allowed |
+| `/hotels/{hotelId}` | `DELETE` | **Required** | Not allowed |
+| `/hotels/{hotelId}/rooms` | `GET` | Allowed | Allowed |
+| `/hotels/{hotelId}/rooms` | `POST` | **Required** | Not allowed |
+| `/rooms/{roomId}` | `GET` | Allowed | Allowed |
+| `/rooms/{roomId}` | `PUT` | **Required** | Not allowed |
+| `/rooms/{roomId}/status` | `PATCH` | **Required** | Not allowed |
+| `/rooms/{roomId}` | `DELETE` | **Required** | Not allowed |
+
+---
+
+## Error Responses
+
+When authentication credentials are missing, malformed, or expired, the API returns HTTP **`401 Unauthorized`** conforming to the `ErrorResponse` schema:
+
+```json
+{
+  "code": "UNAUTHORIZED",
+  "message": "Missing or invalid authentication token.",
+  "timestamp": "2026-03-25T12:00:00Z"
+}
+```
+
+### Handling Authentication Errors in the SDK
+
+```ts
+import { ResponseError } from "hotel-booking-sdk";
+
+try {
+  await hotelsApi.deleteHotel({ hotelId: "550e8400-e29b-41d4-a716-446655440000" });
+} catch (error) {
+  if (error instanceof ResponseError && error.response.status === 401) {
+    console.error("Authentication failed. Please refresh your Bearer token.");
+  }
+}
+```
+
+## Security Best Practices
+
+- **Never commit secrets**: Store JWT tokens and API keys in environment variables (`.env` excluded from Git).
+- **Use HTTPS in production**: Always transmit `Authorization` and `X-API-Key` headers over TLS.
+- **Apply least privilege**: Use `apiKeyAuth` for read-only widgets and reserve `bearerAuth` for administrative workflows.

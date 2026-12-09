@@ -1,0 +1,1282 @@
+openapi: 3.0.3
+info:
+  title: Hotel Booking System API
+  version: 1.0.0
+  description: |
+    The **Hotel Booking System API** provides a standardized RESTful interface for managing
+    **Hotel** properties and their **Room** inventory, pricing, amenities, and availability status.
+
+    ### Key Capabilities
+    - **Hotels**: Search, filter, create, inspect, update, and remove hotel records.
+    - **Rooms**: List rooms per hotel with price/capacity/status filtering, add new rooms, update room configurations, change room status, and delete rooms.
+    - **Authentication**: Supports JWT Bearer tokens (`bearerAuth`) for full read/write access and API Keys (`apiKeyAuth`) for read-only partner integrations.
+  contact:
+    name: Vlad Rudakov
+    email: mc.litecloud@gmail.com
+    url: https://github.com/Vladrudakov
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: https://api.hotelbooking.example.com/v1
+    description: Production server
+  - url: https://sandbox.hotelbooking.example.com/v1
+    description: Sandbox environment for testing
+  - url: http://localhost:8080/v1
+    description: Local development server
+
+tags:
+  - name: Hotels
+    description: CRUD operations for managing hotel properties
+  - name: Rooms
+    description: CRUD operations for managing hotel rooms and availability
+
+security:
+  - bearerAuth: []
+
+paths:
+  /hotels:
+    get:
+      tags:
+        - Hotels
+      summary: List hotels
+      description: Retrieve a paginated list of hotels with optional filtering by location, star rating, and amenities.
+      operationId: listHotels
+      security:
+        - bearerAuth: []
+        - apiKeyAuth: []
+      parameters:
+        - name: city
+          in: query
+          description: Filter hotels by city name (case-insensitive substring match).
+          required: false
+          schema:
+            type: string
+            example: Kyiv
+        - name: country
+          in: query
+          description: Filter hotels by ISO 3166-1 alpha-2 country code.
+          required: false
+          schema:
+            type: string
+            minLength: 2
+            maxLength: 2
+            example: UA
+        - name: minRating
+          in: query
+          description: Minimum star rating (1 to 5).
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 5
+            example: 4
+        - name: maxRating
+          in: query
+          description: Maximum star rating (1 to 5).
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 5
+            example: 5
+        - name: amenity
+          in: query
+          description: Filter hotels that include a specific amenity (e.g. wifi, spa, pool).
+          required: false
+          schema:
+            type: string
+            example: spa
+        - name: sortBy
+          in: query
+          description: Field used to sort the returned hotel list.
+          required: false
+          schema:
+            type: string
+            enum:
+              - name
+              - starRating
+              - createdAt
+            default: starRating
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: A paginated list of hotels.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedHotelsResponse'
+              example:
+                data:
+                  - id: 550e8400-e29b-41d4-a716-446655440000
+                    name: Grand Aurora Hotel
+                    description: Five-star boutique hotel in the historic city center with panoramic views.
+                    starRating: 5
+                    address:
+                      street: 12 Khreshchatyk St
+                      city: Kyiv
+                      country: UA
+                      postalCode: '01001'
+                    phone: '+380441234567'
+                    email: reservations@grandaurora.example.com
+                    amenities:
+                      - wifi
+                      - spa
+                      - pool
+                      - gym
+                      - restaurant
+                    checkInTime: '14:00'
+                    checkOutTime: '12:00'
+                    totalRooms: 84
+                    createdAt: '2026-01-15T10:30:00Z'
+                    updatedAt: '2026-03-20T14:15:00Z'
+                  - id: 550e8400-e29b-41d4-a716-446655440001
+                    name: Carpathian Pine Resort
+                    description: Cozy mountain resort offering wellness treatments and ski-in access.
+                    starRating: 4
+                    address:
+                      street: 45 Lisova St
+                      city: Bukovel
+                      country: UA
+                      postalCode: '78593'
+                    phone: '+380342987654'
+                    email: hello@carpathianpine.example.com
+                    amenities:
+                      - wifi
+                      - spa
+                      - parking
+                      - sauna
+                    checkInTime: '15:00'
+                    checkOutTime: '11:00'
+                    totalRooms: 42
+                    createdAt: '2026-02-01T09:00:00Z'
+                    updatedAt: '2026-03-18T11:45:00Z'
+                meta:
+                  page: 1
+                  limit: 20
+                  totalItems: 2
+                  totalPages: 1
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      tags:
+        - Hotels
+      summary: Create a hotel
+      description: Register a new hotel property in the booking system. Requires Bearer JWT authentication.
+      operationId: createHotel
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        description: Hotel details to create.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HotelCreateRequest'
+            example:
+              name: Grand Aurora Hotel
+              description: Five-star boutique hotel in the historic city center with panoramic views.
+              starRating: 5
+              address:
+                street: 12 Khreshchatyk St
+                city: Kyiv
+                country: UA
+                postalCode: '01001'
+              phone: '+380441234567'
+              email: reservations@grandaurora.example.com
+              amenities:
+                - wifi
+                - spa
+                - pool
+                - gym
+              checkInTime: '14:00'
+              checkOutTime: '12:00'
+      responses:
+        '201':
+          description: Hotel created successfully.
+          headers:
+            Location:
+              description: Relative URL of the newly created hotel resource.
+              schema:
+                type: string
+                example: /v1/hotels/550e8400-e29b-41d4-a716-446655440000
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hotel'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '409':
+          $ref: '#/components/responses/ConflictError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /hotels/{hotelId}:
+    parameters:
+      - $ref: '#/components/parameters/HotelIdParam'
+
+    get:
+      tags:
+        - Hotels
+      summary: Get hotel by ID
+      description: Retrieve complete metadata for a single hotel identified by its UUID.
+      operationId: getHotelById
+      security:
+        - bearerAuth: []
+        - apiKeyAuth: []
+      responses:
+        '200':
+          description: Hotel details retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hotel'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    put:
+      tags:
+        - Hotels
+      summary: Update a hotel
+      description: Replace all mutable properties of an existing hotel. Requires Bearer JWT authentication.
+      operationId: updateHotel
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        description: Updated hotel payload.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HotelUpdateRequest'
+            example:
+              name: Grand Aurora Hotel & Spa
+              description: Renovated five-star boutique hotel with rooftop restaurant and wellness center.
+              starRating: 5
+              address:
+                street: 12 Khreshchatyk St
+                city: Kyiv
+                country: UA
+                postalCode: '01001'
+              phone: '+380441234567'
+              email: bookings@grandaurora.example.com
+              amenities:
+                - wifi
+                - spa
+                - pool
+                - gym
+                - rooftop_bar
+              checkInTime: '14:00'
+              checkOutTime: '12:00'
+      responses:
+        '200':
+          description: Hotel updated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hotel'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '409':
+          $ref: '#/components/responses/ConflictError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    delete:
+      tags:
+        - Hotels
+      summary: Delete a hotel
+      description: Permanently delete a hotel property. Returns 409 Conflict if any rooms are currently occupied.
+      operationId: deleteHotel
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Hotel deleted successfully. No content returned.
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '409':
+          $ref: '#/components/responses/ConflictError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /hotels/{hotelId}/rooms:
+    parameters:
+      - $ref: '#/components/parameters/HotelIdParam'
+
+    get:
+      tags:
+        - Rooms
+      summary: List rooms in a hotel
+      description: Retrieve a paginated list of rooms belonging to a specific hotel, with optional filters for type, status, price range, and guest capacity.
+      operationId: listHotelRooms
+      security:
+        - bearerAuth: []
+        - apiKeyAuth: []
+      parameters:
+        - name: roomType
+          in: query
+          description: Filter by room category.
+          required: false
+          schema:
+            $ref: '#/components/schemas/RoomType'
+        - name: status
+          in: query
+          description: Filter by current room availability status.
+          required: false
+          schema:
+            $ref: '#/components/schemas/RoomStatus'
+        - name: minPrice
+          in: query
+          description: Minimum nightly price (inclusive).
+          required: false
+          schema:
+            type: number
+            format: double
+            minimum: 0
+            example: 80.0
+        - name: maxPrice
+          in: query
+          description: Maximum nightly price (inclusive).
+          required: false
+          schema:
+            type: number
+            format: double
+            minimum: 0
+            example: 300.0
+        - name: minCapacity
+          in: query
+          description: Minimum number of guests the room must accommodate.
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 12
+            example: 2
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: A paginated list of rooms for the specified hotel.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRoomsResponse'
+              example:
+                data:
+                  - id: 7b9e3f10-8c4a-4b2e-9a1d-1234567890ab
+                    hotelId: 550e8400-e29b-41d4-a716-446655440000
+                    roomNumber: '305'
+                    floor: 3
+                    roomType: deluxe
+                    pricePerNight: 185.0
+                    currency: USD
+                    capacity: 2
+                    areaSqm: 38.5
+                    status: available
+                    amenities:
+                      - king_bed
+                      - balcony
+                      - minibar
+                      - air_conditioning
+                      - smart_tv
+                    description: Bright deluxe room overlooking the central boulevard with private balcony.
+                    createdAt: '2026-01-16T08:00:00Z'
+                    updatedAt: '2026-03-21T09:10:00Z'
+                  - id: 8c1d4a22-7f5b-4e3f-8b2e-abcdef123456
+                    hotelId: 550e8400-e29b-41d4-a716-446655440000
+                    roomNumber: '501'
+                    floor: 5
+                    roomType: suite
+                    pricePerNight: 340.0
+                    currency: USD
+                    capacity: 4
+                    areaSqm: 68.0
+                    status: occupied
+                    amenities:
+                      - king_bed
+                      - living_area
+                      - jacuzzi
+                      - espresso_machine
+                      - city_view
+                    description: Executive suite with separate lounge area and panoramic city view.
+                    createdAt: '2026-01-16T08:15:00Z'
+                    updatedAt: '2026-03-22T16:40:00Z'
+                meta:
+                  page: 1
+                  limit: 20
+                  totalItems: 2
+                  totalPages: 1
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      tags:
+        - Rooms
+      summary: Create a room in a hotel
+      description: Add a new room to an existing hotel. Room numbers must be unique within the same hotel.
+      operationId: createRoom
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        description: Room configuration details.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomCreateRequest'
+            example:
+              roomNumber: '305'
+              floor: 3
+              roomType: deluxe
+              pricePerNight: 185.0
+              currency: USD
+              capacity: 2
+              areaSqm: 38.5
+              status: available
+              amenities:
+                - king_bed
+                - balcony
+                - minibar
+                - air_conditioning
+              description: Bright deluxe room overlooking the central boulevard with private balcony.
+      responses:
+        '201':
+          description: Room created successfully.
+          headers:
+            Location:
+              description: Relative URL of the newly created room resource.
+              schema:
+                type: string
+                example: /v1/rooms/7b9e3f10-8c4a-4b2e-9a1d-1234567890ab
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Room'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '409':
+          $ref: '#/components/responses/ConflictError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /rooms/{roomId}:
+    parameters:
+      - $ref: '#/components/parameters/RoomIdParam'
+
+    get:
+      tags:
+        - Rooms
+      summary: Get room by ID
+      description: Retrieve full details of a single room by its unique UUID.
+      operationId: getRoomById
+      security:
+        - bearerAuth: []
+        - apiKeyAuth: []
+      responses:
+        '200':
+          description: Room retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Room'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    put:
+      tags:
+        - Rooms
+      summary: Update a room
+      description: Replace all mutable properties of an existing room (number, type, nightly rate, capacity, amenities, and status).
+      operationId: updateRoom
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        description: Updated room payload.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomUpdateRequest'
+            example:
+              roomNumber: '305'
+              floor: 3
+              roomType: deluxe
+              pricePerNight: 199.0
+              currency: USD
+              capacity: 3
+              areaSqm: 38.5
+              status: available
+              amenities:
+                - king_bed
+                - sofa_bed
+                - balcony
+                - minibar
+                - air_conditioning
+              description: Updated deluxe room with additional sofa bed and renovated balcony.
+      responses:
+        '200':
+          description: Room updated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Room'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '409':
+          $ref: '#/components/responses/ConflictError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    delete:
+      tags:
+        - Rooms
+      summary: Delete a room
+      description: Remove a room from a hotel. Returns 409 Conflict if the room is currently occupied.
+      operationId: deleteRoom
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Room deleted successfully. No content returned.
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '409':
+          $ref: '#/components/responses/ConflictError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /rooms/{roomId}/status:
+    parameters:
+      - $ref: '#/components/parameters/RoomIdParam'
+
+    patch:
+      tags:
+        - Rooms
+      summary: Update room availability status
+      description: Change only the operational availability status of a room (`available`, `occupied`, or `maintenance`).
+      operationId: updateRoomStatus
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        description: New operational status for the room.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomStatusUpdateRequest'
+            example:
+              status: maintenance
+              note: Scheduled air conditioning servicing
+      responses:
+        '200':
+          description: Room status updated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Room'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        JSON Web Token (JWT) passed in the `Authorization` header using the Bearer scheme:
+        `Authorization: Bearer <your-jwt-token>`.
+        Required for all write operations (`POST`, `PUT`, `PATCH`, `DELETE`) and supported on all read operations.
+    apiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: |
+        Partner API Key passed in the `X-API-Key` HTTP header:
+        `X-API-Key: <your-api-key>`.
+        Grants read-only (`GET`) access to hotel and room catalog endpoints.
+
+  parameters:
+    HotelIdParam:
+      name: hotelId
+      in: path
+      required: true
+      description: Unique UUID identifier of the hotel.
+      schema:
+        type: string
+        format: uuid
+        example: 550e8400-e29b-41d4-a716-446655440000
+    RoomIdParam:
+      name: roomId
+      in: path
+      required: true
+      description: Unique UUID identifier of the room.
+      schema:
+        type: string
+        format: uuid
+        example: 7b9e3f10-8c4a-4b2e-9a1d-1234567890ab
+    PageParam:
+      name: page
+      in: query
+      required: false
+      description: Page number (1-based).
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+        example: 1
+    LimitParam:
+      name: limit
+      in: query
+      required: false
+      description: Maximum number of items returned per page.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+        example: 20
+
+  schemas:
+    Address:
+      type: object
+      description: Physical postal address of a hotel.
+      required:
+        - street
+        - city
+        - country
+      properties:
+        street:
+          type: string
+          minLength: 2
+          maxLength: 200
+          example: 12 Khreshchatyk St
+        city:
+          type: string
+          minLength: 2
+          maxLength: 100
+          example: Kyiv
+        country:
+          type: string
+          description: ISO 3166-1 alpha-2 country code.
+          minLength: 2
+          maxLength: 2
+          example: UA
+        postalCode:
+          type: string
+          maxLength: 20
+          example: '01001'
+
+    Hotel:
+      type: object
+      description: Represents a hotel property in the booking system.
+      required:
+        - id
+        - name
+        - starRating
+        - address
+        - email
+        - checkInTime
+        - checkOutTime
+        - totalRooms
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+          example: 550e8400-e29b-41d4-a716-446655440000
+        name:
+          type: string
+          minLength: 2
+          maxLength: 150
+          example: Grand Aurora Hotel
+        description:
+          type: string
+          maxLength: 2000
+          example: Five-star boutique hotel in the historic city center with panoramic views.
+        starRating:
+          type: integer
+          minimum: 1
+          maximum: 5
+          example: 5
+        address:
+          $ref: '#/components/schemas/Address'
+        phone:
+          type: string
+          example: '+380441234567'
+        email:
+          type: string
+          format: email
+          example: reservations@grandaurora.example.com
+        amenities:
+          type: array
+          items:
+            type: string
+          example:
+            - wifi
+            - spa
+            - pool
+            - gym
+        checkInTime:
+          type: string
+          description: Standard check-in time in HH:MM (24-hour) format.
+          pattern: '^([01]\d|2[0-3]):([0-5]\d)$'
+          example: '14:00'
+        checkOutTime:
+          type: string
+          description: Standard check-out time in HH:MM (24-hour) format.
+          pattern: '^([01]\d|2[0-3]):([0-5]\d)$'
+          example: '12:00'
+        totalRooms:
+          type: integer
+          minimum: 0
+          readOnly: true
+          description: Total number of registered rooms in this hotel.
+          example: 84
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+          example: '2026-01-15T10:30:00Z'
+        updatedAt:
+          type: string
+          format: date-time
+          readOnly: true
+          example: '2026-03-20T14:15:00Z'
+
+    HotelCreateRequest:
+      type: object
+      description: Payload for registering a new hotel.
+      required:
+        - name
+        - starRating
+        - address
+        - email
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 150
+          example: Grand Aurora Hotel
+        description:
+          type: string
+          maxLength: 2000
+          example: Five-star boutique hotel in the historic city center with panoramic views.
+        starRating:
+          type: integer
+          minimum: 1
+          maximum: 5
+          example: 5
+        address:
+          $ref: '#/components/schemas/Address'
+        phone:
+          type: string
+          example: '+380441234567'
+        email:
+          type: string
+          format: email
+          example: reservations@grandaurora.example.com
+        amenities:
+          type: array
+          items:
+            type: string
+          default: []
+          example:
+            - wifi
+            - spa
+            - pool
+        checkInTime:
+          type: string
+          pattern: '^([01]\d|2[0-3]):([0-5]\d)$'
+          default: '14:00'
+          example: '14:00'
+        checkOutTime:
+          type: string
+          pattern: '^([01]\d|2[0-3]):([0-5]\d)$'
+          default: '12:00'
+          example: '12:00'
+
+    HotelUpdateRequest:
+      type: object
+      description: Payload for full replacement of an existing hotel.
+      required:
+        - name
+        - starRating
+        - address
+        - email
+        - checkInTime
+        - checkOutTime
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 150
+          example: Grand Aurora Hotel & Spa
+        description:
+          type: string
+          maxLength: 2000
+          example: Renovated five-star boutique hotel with rooftop restaurant and wellness center.
+        starRating:
+          type: integer
+          minimum: 1
+          maximum: 5
+          example: 5
+        address:
+          $ref: '#/components/schemas/Address'
+        phone:
+          type: string
+          example: '+380441234567'
+        email:
+          type: string
+          format: email
+          example: bookings@grandaurora.example.com
+        amenities:
+          type: array
+          items:
+            type: string
+          example:
+            - wifi
+            - spa
+            - pool
+            - gym
+            - rooftop_bar
+        checkInTime:
+          type: string
+          pattern: '^([01]\d|2[0-3]):([0-5]\d)$'
+          example: '14:00'
+        checkOutTime:
+          type: string
+          pattern: '^([01]\d|2[0-3]):([0-5]\d)$'
+          example: '12:00'
+
+    RoomType:
+      type: string
+      description: Category of a hotel room.
+      enum:
+        - single
+        - double
+        - suite
+        - deluxe
+        - penthouse
+      example: deluxe
+
+    RoomStatus:
+      type: string
+      description: Current operational availability status of a room.
+      enum:
+        - available
+        - occupied
+        - maintenance
+      example: available
+
+    Room:
+      type: object
+      description: Represents an individual bookable room inside a hotel.
+      required:
+        - id
+        - hotelId
+        - roomNumber
+        - floor
+        - roomType
+        - pricePerNight
+        - currency
+        - capacity
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+          example: 7b9e3f10-8c4a-4b2e-9a1d-1234567890ab
+        hotelId:
+          type: string
+          format: uuid
+          readOnly: true
+          example: 550e8400-e29b-41d4-a716-446655440000
+        roomNumber:
+          type: string
+          minLength: 1
+          maxLength: 20
+          example: '305'
+        floor:
+          type: integer
+          minimum: 0
+          maximum: 200
+          example: 3
+        roomType:
+          $ref: '#/components/schemas/RoomType'
+        pricePerNight:
+          type: number
+          format: double
+          minimum: 0
+          example: 185.0
+        currency:
+          type: string
+          description: ISO 4217 three-letter currency code.
+          minLength: 3
+          maxLength: 3
+          default: USD
+          example: USD
+        capacity:
+          type: integer
+          minimum: 1
+          maximum: 12
+          description: Maximum number of guests allowed.
+          example: 2
+        areaSqm:
+          type: number
+          format: double
+          minimum: 5
+          description: Floor area in square meters.
+          example: 38.5
+        status:
+          $ref: '#/components/schemas/RoomStatus'
+        amenities:
+          type: array
+          items:
+            type: string
+          example:
+            - king_bed
+            - balcony
+            - minibar
+            - air_conditioning
+        description:
+          type: string
+          maxLength: 1000
+          example: Bright deluxe room overlooking the central boulevard with private balcony.
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+          example: '2026-01-16T08:00:00Z'
+        updatedAt:
+          type: string
+          format: date-time
+          readOnly: true
+          example: '2026-03-21T09:10:00Z'
+
+    RoomCreateRequest:
+      type: object
+      description: Payload for adding a new room to a hotel.
+      required:
+        - roomNumber
+        - floor
+        - roomType
+        - pricePerNight
+        - capacity
+      properties:
+        roomNumber:
+          type: string
+          minLength: 1
+          maxLength: 20
+          example: '305'
+        floor:
+          type: integer
+          minimum: 0
+          maximum: 200
+          example: 3
+        roomType:
+          $ref: '#/components/schemas/RoomType'
+        pricePerNight:
+          type: number
+          format: double
+          minimum: 0
+          example: 185.0
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+          default: USD
+          example: USD
+        capacity:
+          type: integer
+          minimum: 1
+          maximum: 12
+          example: 2
+        areaSqm:
+          type: number
+          format: double
+          minimum: 5
+          example: 38.5
+        status:
+          $ref: '#/components/schemas/RoomStatus'
+        amenities:
+          type: array
+          items:
+            type: string
+          default: []
+          example:
+            - king_bed
+            - balcony
+            - minibar
+        description:
+          type: string
+          maxLength: 1000
+          example: Bright deluxe room overlooking the central boulevard with private balcony.
+
+    RoomUpdateRequest:
+      type: object
+      description: Payload for replacing an existing room's details.
+      required:
+        - roomNumber
+        - floor
+        - roomType
+        - pricePerNight
+        - currency
+        - capacity
+        - status
+      properties:
+        roomNumber:
+          type: string
+          minLength: 1
+          maxLength: 20
+          example: '305'
+        floor:
+          type: integer
+          minimum: 0
+          maximum: 200
+          example: 3
+        roomType:
+          $ref: '#/components/schemas/RoomType'
+        pricePerNight:
+          type: number
+          format: double
+          minimum: 0
+          example: 199.0
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+          example: USD
+        capacity:
+          type: integer
+          minimum: 1
+          maximum: 12
+          example: 3
+        areaSqm:
+          type: number
+          format: double
+          minimum: 5
+          example: 38.5
+        status:
+          $ref: '#/components/schemas/RoomStatus'
+        amenities:
+          type: array
+          items:
+            type: string
+          example:
+            - king_bed
+            - sofa_bed
+            - balcony
+            - minibar
+        description:
+          type: string
+          maxLength: 1000
+          example: Updated deluxe room with additional sofa bed and renovated balcony.
+
+    RoomStatusUpdateRequest:
+      type: object
+      description: Payload for updating only a room's operational availability status.
+      required:
+        - status
+      properties:
+        status:
+          $ref: '#/components/schemas/RoomStatus'
+        note:
+          type: string
+          maxLength: 300
+          description: Optional maintenance or operational note.
+          example: Scheduled air conditioning servicing
+
+    PaginationMeta:
+      type: object
+      description: Pagination metadata accompanying collection responses.
+      required:
+        - page
+        - limit
+        - totalItems
+        - totalPages
+      properties:
+        page:
+          type: integer
+          minimum: 1
+          example: 1
+        limit:
+          type: integer
+          minimum: 1
+          example: 20
+        totalItems:
+          type: integer
+          minimum: 0
+          example: 42
+        totalPages:
+          type: integer
+          minimum: 0
+          example: 3
+
+    PaginatedHotelsResponse:
+      type: object
+      required:
+        - data
+        - meta
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Hotel'
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    PaginatedRoomsResponse:
+      type: object
+      required:
+        - data
+        - meta
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Room'
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    ValidationErrorDetail:
+      type: object
+      required:
+        - field
+        - message
+      properties:
+        field:
+          type: string
+          example: starRating
+        message:
+          type: string
+          example: Must be an integer between 1 and 5
+
+    ErrorResponse:
+      type: object
+      description: Standard error response body returned on 4xx and 5xx responses.
+      required:
+        - code
+        - message
+        - timestamp
+      properties:
+        code:
+          type: string
+          example: VALIDATION_ERROR
+        message:
+          type: string
+          example: One or more fields in the request payload are invalid.
+        timestamp:
+          type: string
+          format: date-time
+          example: '2026-03-25T12:00:00Z'
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidationErrorDetail'
+
+  responses:
+    BadRequestError:
+      description: Invalid request parameters or malformed JSON payload.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            code: VALIDATION_ERROR
+            message: One or more fields in the request payload are invalid.
+            timestamp: '2026-03-25T12:00:00Z'
+            details:
+              - field: starRating
+                message: Must be an integer between 1 and 5
+    UnauthorizedError:
+      description: Authentication credentials are missing, expired, or invalid.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            code: UNAUTHORIZED
+            message: Missing or invalid authentication token.
+            timestamp: '2026-03-25T12:00:00Z'
+    NotFoundError:
+      description: The requested hotel or room resource was not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            code: NOT_FOUND
+            message: Hotel with ID 550e8400-e29b-41d4-a716-446655440000 was not found.
+            timestamp: '2026-03-25T12:00:00Z'
+    ConflictError:
+      description: The operation conflicts with the current state of the resource (e.g., duplicate room number or occupied room deletion).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            code: CONFLICT
+            message: Room number 305 already exists in the specified hotel.
+            timestamp: '2026-03-25T12:00:00Z'
+    InternalServerError:
+      description: Unexpected server error.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            code: INTERNAL_SERVER_ERROR
+            message: An unexpected error occurred while processing the request.
+            timestamp: '2026-03-25T12:00:00Z'

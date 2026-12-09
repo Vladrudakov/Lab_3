@@ -1,0 +1,19 @@
+{
+  "name": "hotel-booking-api-docs",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Hotel Booking System OpenAPI 3.0.3 specification, generated TypeScript SDK, and Zudoku documentation portal.",
+  "scripts": {
+    "dev": "zudoku dev",
+    "build": "zudoku build",
+    "preview": "zudoku preview",
+    "validate:api": "npx --yes @openapitools/openapi-generator-cli validate -i apis/openapi.yaml",
+    "generate:sdk": "npx --yes @openapitools/openapi-generator-cli generate -i apis/openapi.yaml -g typescript-fetch -o sdk/typescript-fetch --git-user-id Vladrudakov --git-repo-id hotel-booking-api --additional-properties=\"npmName=hotel-booking-sdk,npmVersion=1.0.0,supportsES6=true,typescriptThreePlus=true\""
+  },
+  "dependencies": {
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "zudoku": "^0.94.1"
+  }
+}

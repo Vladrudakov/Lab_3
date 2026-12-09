@@ -1,0 +1,164 @@
+---
+title: Installation
+description: Install and configure the generated Hotel Booking System TypeScript SDK client.
+---
+
+# Installation
+
+The **Hotel Booking System API** ships with an automatically generated **TypeScript Fetch SDK** (`hotel-booking-sdk`) created with [OpenAPI Generator](https://openapi-generator.tech/) (`v7.28.0`, `typescript-fetch` generator) directly from the [OpenAPI 3.0.3 specification](https://github.com/Vladrudakov/hotel-booking-api/blob/main/apis/openapi.yaml).
+
+## Prerequisites
+
+- **Node.js** `v18+` (with built-in `fetch` support, tested on Node.js `v22`)
+- **npm** `v9+`
+- **Git** (to clone the SDK repository)
+
+## Repository Structure
+
+Both the OpenAPI specification and the generated SDK client are version-controlled in the GitHub repository:
+
+```text
+hotel-booking-api/
+├── apis/
+│   └── openapi.yaml              # OpenAPI 3.0.3 specification (Hotel & Room)
+├── sdk/
+│   └── typescript-fetch/         # Generated TypeScript Fetch SDK (hotel-booking-sdk)
+│       ├── src/
+│       │   ├── apis/             # HotelsApi.ts, RoomsApi.ts
+│       │   ├── models/           # Typed interfaces & JSON mappers
+│       │   └── runtime.ts        # Fetch transport & Configuration
+│       ├── docs/                 # Generated API & model Markdown docs
+│       └── package.json
+├── pages/                        # Zudoku documentation pages
+└── zudoku.config.tsx             # Zudoku configuration
+```
+
+## Installing the SDK
+
+### Option 1: Install from the local repository
+
+Clone the repository and build the TypeScript SDK package:
+
+```bash
+git clone https://github.com/Vladrudakov/hotel-booking-api.git
+cd hotel-booking-api/sdk/typescript-fetch
+npm install
+npm run build
+```
+
+Then install it as a local dependency in your application:
+
+```bash
+npm install /path/to/hotel-booking-api/sdk/typescript-fetch
+```
+
+### Option 2: Regenerate the SDK from `openapi.yaml`
+
+You can regenerate the client at any time whenever `apis/openapi.yaml` changes:
+
+```bash
+npx @openapitools/openapi-generator-cli generate \
+  -i apis/openapi.yaml \
+  -g typescript-fetch \
+  -o sdk/typescript-fetch \
+  --additional-properties="npmName=hotel-booking-sdk,npmVersion=1.0.0,supportsES6=true,typescriptThreePlus=true"
+```
+
+## Quick Start
+
+Import `Configuration`, `HotelsApi`, and `RoomsApi` from `hotel-booking-sdk` to interact with the API:
+
+```ts
+import {
+  Configuration,
+  HotelsApi,
+  RoomsApi,
+  RoomType,
+  RoomStatus,
+} from "hotel-booking-sdk";
+
+const config = new Configuration({
+  basePath: "https://sandbox.hotelbooking.example.com/v1",
+  accessToken: process.env.HOTEL_API_JWT,
+});
+
+const hotelsApi = new HotelsApi(config);
+const roomsApi = new RoomsApi(config);
+
+async function main() {
+  // 1. List 4+ star hotels in Kyiv
+  const hotels = await hotelsApi.listHotels({
+    city: "Kyiv",
+    minRating: 4,
+    page: 1,
+    limit: 10,
+  });
+  console.log("Found hotels:", hotels.meta.totalItems);
+
+  // 2. Create a new hotel
+  const createdHotel = await hotelsApi.createHotel({
+    hotelCreateRequest: {
+      name: "Grand Aurora Hotel",
+      description: "Five-star boutique hotel in the historic city center.",
+      starRating: 5,
+      address: {
+        street: "12 Khreshchatyk St",
+        city: "Kyiv",
+        country: "UA",
+        postalCode: "01001",
+      },
+      phone: "+380441234567",
+      email: "reservations@grandaurora.example.com",
+      amenities: ["wifi", "spa", "pool", "gym"],
+      checkInTime: "14:00",
+      checkOutTime: "12:00",
+    },
+  });
+
+  // 3. Add a room to the created hotel
+  const room = await roomsApi.createRoom({
+    hotelId: createdHotel.id,
+    roomCreateRequest: {
+      roomNumber: "305",
+      floor: 3,
+      roomType: RoomType.Deluxe,
+      pricePerNight: 185.0,
+      currency: "USD",
+      capacity: 2,
+      areaSqm: 38.5,
+      status: RoomStatus.Available,
+      amenities: ["king_bed", "balcony", "minibar"],
+    },
+  });
+
+  console.log("Created room:", room.id, room.roomNumber);
+}
+
+main().catch(console.error);
+```
+
+## Available SDK Classes & Operations
+
+| SDK Class | Method | HTTP Endpoint | Description |
+| :--- | :--- | :--- | :--- |
+| `HotelsApi` | `listHotels` | `GET /hotels` | List and filter hotels |
+| `HotelsApi` | `createHotel` | `POST /hotels` | Register a new hotel |
+| `HotelsApi` | `getHotelById` | `GET /hotels/{hotelId}` | Retrieve hotel details by UUID |
+| `HotelsApi` | `updateHotel` | `PUT /hotels/{hotelId}` | Update an existing hotel |
+| `HotelsApi` | `deleteHotel` | `DELETE /hotels/{hotelId}` | Delete a hotel |
+| `RoomsApi` | `listHotelRooms` | `GET /hotels/{hotelId}/rooms` | List rooms in a hotel |
+| `RoomsApi` | `createRoom` | `POST /hotels/{hotelId}/rooms` | Add a new room to a hotel |
+| `RoomsApi` | `getRoomById` | `GET /rooms/{roomId}` | Retrieve room details by UUID |
+| `RoomsApi` | `updateRoom` | `PUT /rooms/{roomId}` | Update an existing room |
+| `RoomsApi` | `updateRoomStatus` | `PATCH /rooms/{roomId}/status` | Update room availability status |
+| `RoomsApi` | `deleteRoom` | `DELETE /rooms/{roomId}` | Delete a room |
+
+## Environments
+
+The OpenAPI specification defines three server URLs that can be passed to `Configuration({ basePath })`:
+
+| Environment | Base URL |
+| :--- | :--- |
+| **Production** | `https://api.hotelbooking.example.com/v1` |
+| **Sandbox** | `https://sandbox.hotelbooking.example.com/v1` |
+| **Local Development** | `http://localhost:8080/v1` |

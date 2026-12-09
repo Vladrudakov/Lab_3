@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+sdk/typescript-fetch/node_modules/
+
+# Zudoku / Vite build outputs
+dist/
+.zudoku/
+
+# OpenAPI Generator cache
+openapitools.json
+*.log
+npm-debug.log*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

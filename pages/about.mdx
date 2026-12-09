@@ -1,0 +1,40 @@
+---
+title: About
+description: About the Hotel Booking System API project and its author.
+---
+
+# About
+
+## Project Author
+
+**Vlad Rudakov** — Software Engineering student (9th semester) specializing in backend architecture, RESTful API design, and modern TypeScript tooling.
+
+- **GitHub**: [github.com/Vladrudakov](https://github.com/Vladrudakov)
+- **Email**: [mc.litecloud@gmail.com](mailto:mc.litecloud@gmail.com)
+- **Course**: Professionally-Oriented Practice in a Foreign Language — Laboratory Work #3
+
+---
+
+## Project Overview
+
+This documentation portal was created as part of **Laboratory Work #3: OpenAPI Specification, SDK Generation, and Interactive Documentation with Zudoku**.
+
+The chosen domain is **Variant 1 — Hotel Booking System**, modeling two core entities:
+
+- **Hotel** — hotel properties including star rating, physical address, contact details, amenities, and check-in/check-out policies.
+- **Room** — bookable room inventory belonging to a hotel, including room category (`single`, `double`, `suite`, `deluxe`, `penthouse`), nightly pricing, guest capacity, floor area, amenities, and live availability status (`available`, `occupied`, `maintenance`).
+
+## Technology Stack
+
+| Component | Technology | Purpose |
+| :--- | :--- | :--- |
+| **API Specification** | OpenAPI 3.0.3 (YAML) | Machine-readable contract for all CRUD endpoints, schemas, security schemes, and examples |
+| **SDK Client** | OpenAPI Generator `7.28.0` (`typescript-fetch`) | Strongly typed TypeScript client (`HotelsApi`, `RoomsApi`, and 15 data models) |
+| **Documentation Portal** | Zudoku | Interactive API reference playground and developer guides |
+| **Version Control & CI/CD** | GitHub & GitHub Actions | Source hosting for OpenAPI + SDK and automated deployment to GitHub Pages |
+
+## Project Deliverables
+
+1. **OpenAPI 3.0.3 Specification**: [`apis/openapi.yaml`](https://github.com/Vladrudakov/hotel-booking-api/blob/main/apis/openapi.yaml) — validated with zero errors.
+2. **Generated TypeScript SDK**: [`sdk/typescript-fetch/`](https://github.com/Vladrudakov/hotel-booking-api/tree/main/sdk/typescript-fetch) — ready-to-use Fetch-based TypeScript client.
+3. **Interactive Documentation**: Built with Zudoku and published via GitHub Pages.

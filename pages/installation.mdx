@@ -20,17 +20,17 @@ Both the OpenAPI specification and the generated SDK client are version-controll
 ```text
 Lab_3/
 ├── apis/
-│   └── openapi.yaml              # OpenAPI 3.0.3 specification (Hotel & Room)
+│   └── openapi.yaml
 ├── sdk/
-│   └── typescript-fetch/         # Generated TypeScript Fetch SDK (hotel-booking-sdk)
+│   └── typescript-fetch/
 │       ├── src/
-│       │   ├── apis/             # HotelsApi.ts, RoomsApi.ts
-│       │   ├── models/           # Typed interfaces & JSON mappers
-│       │   └── runtime.ts        # Fetch transport & Configuration
-│       ├── docs/                 # Generated API & model Markdown docs
+│       │   ├── apis/
+│       │   ├── models/
+│       │   └── runtime.ts
+│       ├── docs/
 │       └── package.json
-├── pages/                        # Zudoku documentation pages
-└── zudoku.config.tsx             # Zudoku configuration
+├── pages/
+└── zudoku.config.tsx
 ```
 
 ## Installing the SDK
@@ -86,7 +86,6 @@ const hotelsApi = new HotelsApi(config);
 const roomsApi = new RoomsApi(config);
 
 async function main() {
-  // 1. List 4+ star hotels in Kyiv
   const hotels = await hotelsApi.listHotels({
     city: "Kyiv",
     minRating: 4,
@@ -95,7 +94,6 @@ async function main() {
   });
   console.log("Found hotels:", hotels.meta.totalItems);
 
-  // 2. Create a new hotel
   const createdHotel = await hotelsApi.createHotel({
     hotelCreateRequest: {
       name: "Grand Aurora Hotel",
@@ -115,7 +113,6 @@ async function main() {
     },
   });
 
-  // 3. Add a room to the created hotel
   const room = await roomsApi.createRoom({
     hotelId: createdHotel.id,
     roomCreateRequest: {

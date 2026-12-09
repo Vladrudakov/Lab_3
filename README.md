@@ -14,19 +14,10 @@ Laboratory Work #3 (**Variant 1: Hotel Booking System — `Hotel`, `Room`**).
 ## Local Development
 
 ```bash
-# Install dependencies
 npm install
-
-# Run Zudoku documentation portal locally
 npm run dev
-
-# Build static documentation site (outputs to ./dist)
 npm run build
-
-# Validate the OpenAPI specification
 npm run validate:api
-
-# Regenerate the TypeScript Fetch SDK
 npm run generate:sdk
 ```
 

@@ -1,5 +1,3 @@
-/* tslint:disable */
-/* eslint-disable */
 export * from './Address';
 export * from './ErrorResponse';
 export * from './Hotel';
